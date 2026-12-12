@@ -1,0 +1,249 @@
+-- =========================
+-- PR.2 DATA TRANSFORMER
+-- =========================
+
+-- Customber Table
+CREATE TABLE Customers (
+  Customer_ID INT PRIMARY KEY,
+  First_Name VARCHAR(50),
+  Last_Name VARCHAR(100),
+  Email VARCHAR(200),
+  Registration_Date DATE
+);
+
+INSERT INTO Customers 
+(Customer_ID, First_Name, Last_Name, Email, Registration_Date)
+VALUES
+(101, 'David', 'Smith', 'david@gmail.com', '2026-01-10'),
+(102, 'Emma', 'Johnson', 'emma@gmail.com', '2026-01-12'),
+(103, 'John', 'Williams', 'john@gmail.com', '2026-01-15'),
+(104, 'Sophia', 'Brown', 'sophia@gmail.com', '2026-01-18'),
+(105, 'Michael', 'Davis', 'michael@gmail.com', '2026-01-20');
+
+SELECT * FROM Customers;
+
+-- Order Table
+CREATE TABLE Orders (
+  Order_ID INT PRIMARY KEY,
+  Customer_ID INT,
+  Order_Date DATE,
+  Total_Amount INT
+);
+
+INSERT INTO Orders
+(Order_ID, Customer_ID, Order_Date, Total_Amount)
+VALUES
+(1, 101, '2026-01-05', 2500),
+(2, 102, '2026-01-08', 1500),
+(3, 103, '2026-01-10', 3200),
+(4, 104, '2026-01-12', 4500),
+(5, 105, '2026-01-15', 1800);
+
+SELECT * FROM Orders;
+
+-- Employee Table
+CREATE TABLE Employees (
+  Employee_ID INT PRIMARY KEY,
+  First_Name VARCHAR(50),
+  Last_Name VARCHAR(100),
+  Department VARCHAR(200),
+  Hire_Date DATE,
+  Salary INT
+);
+
+INSERT INTO Employees
+(Employee_ID, First_Name, last_Name, Department, Hire_Date, Salary)
+VALUES
+(1, 'Robert', 'Wilson', 'IT', '2024-01-15', 55000),
+(2, 'Alice', 'Miller', 'HR', '2023-05-20', 45000),
+(3, 'James', 'Taylor', 'Finance', '2022-08-10', 60000),
+(4, 'Olivia', 'Anderson', 'Marketing', '2024-03-12', 50000),
+(5, 'William', 'Thomas', 'IT', '2023-11-05', 58000);
+
+SELECT * FROM Employees;
+
+-- INNER JOIN
+SELECT
+    Orders.Order_ID,
+    Customers.Customer_ID,
+    Customers.First_Name,
+    Customers.Last_Name,
+    Customers.Email,
+    Orders.Order_Date,
+    Orders.Total_Amount
+FROM Customers
+INNER JOIN Orders
+ON Customers.Customer_ID = Orders.Customer_ID;
+
+-- LEFT JOIN
+SELECT
+    Customers.Customer_ID,
+    Customers.First_Name,
+    Customers.Last_Name,
+    Customers.Email,
+    Orders.Order_ID,
+    Orders.Order_Date,
+    Orders.Total_Amount
+FROM Customers
+LEFT JOIN Orders
+ON Customers.Customer_ID = Orders.Customer_ID;
+
+-- RIGHT JOIN
+SELECT
+    Orders.Order_ID,
+    Orders.Customer_ID,
+    Customers.First_Name,
+    Customers.Last_Name,
+    Customers.Email,
+    Orders.Order_Date,
+    Orders.Total_Amount
+FROM Customers
+RIGHT JOIN Orders
+ON Customers.Customer_ID = Orders.Customer_ID;
+
+-- FULL OUTER JOIN
+SELECT
+    Customers.Customer_ID,
+    Customers.First_Name,
+    Customers.Last_Name,
+    Customers.Email,
+    Orders.Order_ID,
+    Orders.Order_Date,
+    Orders.Total_Amount
+FROM Customers
+LEFT JOIN Orders
+ON Customers.Customer_ID = Orders.Customer_ID
+
+UNION
+
+SELECT
+    Customers.Customer_ID,
+    Customers.First_Name,
+    Customers.Last_Name,
+    Customers.Email,
+    Orders.Order_ID,
+    Orders.Order_Date,
+    Orders.Total_Amount
+FROM Customers
+RIGHT JOIN Orders
+ON Customers.Customer_ID = Orders.Customer_ID;
+
+-- SUBQUERY
+SELECT
+    Customers.Customer_ID,
+    Customers.First_Name,
+    Customers.Last_Name,
+    Orders.Total_Amount
+FROM Customers
+INNER JOIN Orders
+ON Customers.Customer_ID = Orders.Customer_ID
+WHERE Orders.Total_Amount > (
+    SELECT AVG(Total_Amount)
+    FROM Orders
+);
+
+-- Employees above average salary
+SELECT
+    Employee_ID,
+    First_Name,
+    Last_Name,
+    Salary
+FROM Employees
+WHERE Salary > (
+    SELECT AVG(Salary)
+    FROM Employees
+);
+
+-- Extract the year and month from orderdate
+SELECT
+    Order_ID,
+    Order_Date,
+    YEAR(Order_Date) AS Order_Year,
+    MONTH(Order_Date) AS Order_Month
+FROM Orders;
+
+-- Calculate the difference in days between the Order_Date and the current date.
+SELECT
+    Order_ID,
+    Order_Date,
+    CURDATE() AS Current_Date,
+    DATEDIFF(CURDATE(), Order_Date) AS Days_Difference
+FROM Orders;
+
+-- Format OrderDate
+SELECT
+    Order_ID,
+    Order_Date,
+    Date_FORMAT(Order_Date, '%d-%b-%Y') AS Formatted_Date
+FROM Orders;
+
+-- Concatenate FirstName and LastName
+SELECT 
+    Customer_ID,
+    CONCAT(First_Name, ' ' , Last_Name) AS Full_Name
+FROM Customers;
+
+-- Replace part of a string
+SELECT
+    Customer_ID,
+    First_Name,
+    REPLACE(First_Name, 'John', 'Jonathan') AS Updated_Name
+FROM Customers; 
+   
+-- UPPERCASE and lowercase
+SELECT
+    Customer_ID,
+    UPPER(First_Name) AS Upper_First_Name,
+    LOWER(Last_Name) AS Lower_Last_Name
+FROM Customers;
+
+-- TRIM extra spaces from Email
+SELECT
+    Customer_ID,
+    Email,
+    TRIM(Email) AS Trimmed_Email
+FROM Customers;
+
+-- Runing TotalAmount
+SELECT 
+    Order_ID,
+    Order_Date,
+    Total_Amount,
+    SUM(Total_Amount) OVER (
+    ORDER BY Order_Date
+    ROWS BETWEEN UNBOUNDED PRECEDING
+    AND CURRENT ROW
+) AS Running_Total
+FROM Orders;
+
+-- Rank Orders using RANK()
+SELECT    
+    Order_ID,
+    Total_Amount,
+    RANK() OVER (
+        ORDER BY Total_Amount DESC
+    ) AS Order_Rank
+FROM Orders;
+
+-- Assign Discount using CASE
+SELECT
+    Order_ID,
+    Total_Amount,
+    CASE
+        WHEN Total_Amount > 1000 THEN '10% Discount'
+        WHEN Total_Amount > 500 THEN '5% Discount'
+        ELSE 'No Discount'
+    END AS Discount
+FROM Orders;
+
+-- Categorize Employee Salaries
+SELECT
+    Employee_ID,
+    First_Name,
+    Salary,
+    CASE
+        WHEN Salary >= 55000 THEN 'High'
+        WHEN Salary >= 50000 THEN 'Medium'
+        ELSE 'Low'
+    END AS Salary_Category
+FROM Employees;
